@@ -1,64 +1,38 @@
-# Endless Skate
+# Gang Sempit Downhill
 
-A 3D endless downhill skateboarding game that runs in the browser. There is no engine, no dependency, no asset file and no build step: plain ES modules, hand-written WebGL2 shaders, procedural geometry and synthesized sound.
+First-person downhill skateboarding for portrait phones (Three.js, ES modules, no build step).
 
-## Run it
-
-```sh
-python3 -m http.server 8000
-# open http://localhost:8000
-```
-
-ES modules need a web server, so opening `index.html` straight from disk will not work. Any static host serves the repo root as is. Your browser needs WebGL2.
-
-## Zones
-
-The street is generated in 40 m chunks and loops through four zones, 720 m each, with light, sky and fog blending between them.
-
-| Zone | What is there |
-| --- | --- |
-| Suburban Hills | Houses, lawns, driveways, picket fences, mailboxes, sprinklers, speed bumps, parked cars |
-| Strip Mall District | Shops with awnings, parking lots, dumpsters, shopping carts, bus stops, loading-dock ramps |
-| Downtown | Towers, neon, stair sets with handrails, barriers, cones, cabs, buses, steaming grates |
-| Sunset Waterfront | Quarter-pipes, funboxes, ledges, palms, overpasses, a suspension bridge over the bay |
-
-## Boards
-
-| | Street Deck | Downhill Longboard |
-| --- | --- | --- |
-| Top speed | 72 km/h | 104 km/h |
-| Pop and flips | High pop, fast flips and spins | Lower pop, slower flips |
-| Steering | Quick and tight | Slow to turn in, deeper carve, longer slides |
-| Grinds | Keeps its speed, locks on easily | Scrubs speed, needs a closer landing |
-| Rider | Beanie and hoodie | Helmet with visor and race kit |
+## Run
+    python3 -m http.server 8000      # then open http://<your-computer-ip>:8000 on the phone
+Opening index.html straight from disk will not work (ES modules). Three.js r160 loads from jsDelivr.
 
 ## Controls
+Hold left/right: steer. Two fingers up: jump. One finger up: push. Two fingers down (hold): powerslide brake.
+Double-tap: a second ollie, in the air only.
+In the air: up = grab, down = flip, left = shove-it, right = body varial, two-finger double-tap = late tweak.
+Desktop: arrows, Space, A/D/E.
 
-| Key | Action |
-| --- | --- |
-| A D or Left Right | Steer and carve |
-| W or Up | Push, then tuck at speed |
-| S or Down | Power slide and brake |
-| Space | Hold to crouch, release to ollie |
-| J, L, K, I | Kickflip, heelflip, pop shuvit, 360 flip |
-| Q, E | Spin in the air |
-| U, O | Indy grab, melon grab |
-| F or Shift | Hold for a manual, steer to balance |
-| M, R, N, P | Switch board, restart, sound, pause |
+## URL options
+`?debug` `?slowmo=0` `?lod=high|low|auto` `?seed=123`  (the first three are also in the pause menu)
 
-To grind, land on a rail, ledge, handrail or curb. Hold W for a nosegrind or a direction for a boardslide.
+## Audio hooks
+    window.onEvent = (type, data) => {};   // jump land push brake trickStart trickLand bail scrape
+The same events fire as `skate` CustomEvents on window.
 
-On a phone, drag to steer, swipe up to ollie and swipe in the air for flips. There are buttons for the rest.
+## Files
+- src/track.js   seeded spline, rooms, kickers, obstacles
+- src/sim.js     speed, jumps, slow motion, tricks, collisions, camera curves
+- src/input.js   multi-touch state machine
+- src/world.js   road ribbons and instanced alley, houses, interiors
+- src/rider.js   board (your GLB, re-textured), shoes, legs
+- src/textures.js, scenery.js, post.js, main.js
+- assets/board-glb.js   your skateboard.glb as base64
 
-## Scoring
-
-Tricks, grinds, manuals, close calls with cars and clean passes of pedestrians all add to a combo. Keep it going to raise the multiplier. It banks when the timer runs out. A bail loses the combo and your speed, and you are rolling again in under two seconds. The best score is kept in `localStorage`.
-
-## Demo mode
-
-- `?demo` lets the autopilot skate. It rolls the physics a few seconds ahead before committing to a line, jump or rail.
-- `?demo&zone=suburbs|strip|downtown|waterfront` starts in a zone.
-- `?demo&cycle` jumps to the next zone every 25 seconds.
-- `?board=street|longboard` picks the board.
-
-`window.__ES` exposes the live state, rider, zone, board, encounter and trick counters. `__ES.sim(seconds)` advances the game without drawing.
+## Choices made where the spec left room
+- Wider stance (16%) and a 15% larger rig than the GLB, so the wheels read on a phone.
+- Camera pitch is the spec curve plus half the road slope, so the horizon stays in view.
+- Soft shadow map plus ambient, sky and image-based light. Shadows switch off if FPS stays below 45.
+- Quarter-res bloom and sun rays, then a full-res grade (DPR capped at 1.5, lowered if FPS < 45).
+  Draw calls with shadows and bloom are likely above the 80 target.
+- The brake is a powerslide: the board turns about 90 degrees and comes back on release.
+- Occasional kicker slabs provide natural air; curb drops and pothole edges are not included.
